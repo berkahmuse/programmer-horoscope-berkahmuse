@@ -17,19 +17,29 @@ import { join } from "node:path";
 const LINE =
   "The stars say your standup update will be 'no blockers', and the production database has already scheduled its rebuttal for 3 a.m.";
 
-const chars = [...LINE].length;
-if (chars < 1 || chars > 159) {
-  throw new Error(`entry must be 1-159 characters, got ${chars}`);
-}
-if (LINE.trim().length === 0) {
-  throw new Error("entry must not be only whitespace");
-}
-if (LINE.includes("\n")) {
-  throw new Error("entry must be a single line");
+const MAX_CHARS = 159;
+
+function validateLine(line: string): number {
+  const chars = [...line].length;
+  if (chars < 1 || chars > MAX_CHARS) {
+    throw new Error(`entry must be 1-${MAX_CHARS} characters, got ${chars}`);
+  }
+  if (line.trim().length === 0) {
+    throw new Error("entry must not be only whitespace");
+  }
+  if (line.includes("\n") || line.includes("\r")) {
+    throw new Error("entry must be a single line");
+  }
+  return chars;
 }
 
-const outDir = process.env.OUTPUT_DIR ?? "/output";
-mkdirSync(outDir, { recursive: true });
-const outPath = join(outDir, "entry.txt");
-writeFileSync(outPath, LINE, "utf8");
-console.log(`wrote ${chars} characters to ${outPath}`);
+function main(): void {
+  const chars = validateLine(LINE);
+  const outDir = process.env.OUTPUT_DIR ?? "/output";
+  mkdirSync(outDir, { recursive: true });
+  const outPath = join(outDir, "entry.txt");
+  writeFileSync(outPath, LINE, "utf8");
+  console.log(`wrote ${chars} characters to ${outPath}`);
+}
+
+main();
